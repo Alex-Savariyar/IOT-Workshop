@@ -1,0 +1,263 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ESP32 Workshop | Alex Savariyar</title><style>
+:root{--navy:#10273b;--teal:#007d83;--line:#d9e3e8}*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:85px}body{margin:0;font:16px/1.65 system-ui,sans-serif;color:var(--navy);background:#f4f7f9}header{position:sticky;top:0;background:white;border-bottom:1px solid var(--line);z-index:2}nav{max-width:1120px;margin:auto;display:flex;gap:24px;padding:16px 24px;align-items:center;flex-wrap:wrap}nav strong{margin-right:auto}a{color:var(--teal)}nav a{font-size:14px;text-decoration:none;font-weight:650}main{max-width:1120px;margin:auto;padding:0 24px} .hero{padding:68px 0 48px;display:grid;grid-template-columns:1.6fr 1fr;gap:40px;align-items:center}.eyebrow{text-transform:uppercase;letter-spacing:.13em;font-size:12px;color:var(--teal);font-weight:800}h1{font-size:clamp(32px,4.7vw,56px);line-height:1.12;letter-spacing:-.04em;margin:16px 0 24px}h2{font-size:30px;line-height:1.2;margin:8px 0 18px}h3{font-size:18px}.lead{font-size:19px;color:#536778}.hero img{width:100%;border-radius:20px;border:1px solid var(--line)}.button,button{display:inline-block;background:var(--teal);color:white;border:0;padding:12px 19px;border-radius:7px;font:inherit;text-decoration:none;cursor:pointer;margin:6px 4px 6px 0}.secondary{background:white;color:var(--teal);border:1px solid var(--line)}section{padding:38px 0;border-top:1px solid var(--line)}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.tile{padding:22px;background:white;border:1px solid var(--line);border-radius:12px}.tile b{display:block;font-size:18px}.note{border-left:3px solid #e6a344;background:#fff8e9;padding:12px 16px;font-size:14px}.url{overflow-wrap:anywhere;font-family:monospace;background:#eaf0f4;padding:14px;border-radius:6px}.slide{background:white;border:1px solid var(--line);border-radius:8px;margin:10px 0;overflow:hidden}summary{cursor:pointer;padding:17px 20px;font-weight:700;list-style:none}summary:after{content:'+';float:right;color:var(--teal)}details[open]>summary:after{content:'−'}.num{display:inline-block;color:var(--teal);font-size:13px;width:36px}.inside{padding:0 24px 24px}.pictures{display:flex;gap:20px;flex-wrap:wrap;align-items:center}.pictures a{flex:1;min-width:220px}.pictures img{width:100%;max-height:550px;object-fit:contain;background:white}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;margin:12px 0}th,td{text-align:left;border-bottom:1px solid var(--line);padding:12px;min-width:100px}th{background:#eef5f5}pre{background:#10273b;color:#e7f5f8;overflow:auto;padding:20px;border-radius:7px;font-size:13px;line-height:1.6}button.small,.small{padding:7px 12px;font-size:14px}footer{padding:35px 0;color:#637787;font-size:14px}:focus-visible{outline:3px solid #e3a825;outline-offset:4px}#status{min-height:24px;color:var(--teal)}@media(max-width:720px){.hero{grid-template-columns:1fr;padding-top:35px}.hero img{max-height:260px;object-fit:contain}.grid{grid-template-columns:1fr}nav{gap:14px}nav strong{width:100%}.inside{padding:0 16px 20px}h2{font-size:26px}}
+</style></head><body><header><nav><strong>Alex Savariyar / Workshop</strong><a href="#setup">Setup</a><a href="#slides">PPT resources</a><a href="#code">Source code</a><a href="#blynk">Blynk</a></nav></header><main><div class="hero"><div><div class="eyebrow">Hands-on workshop · 13 December 2026</div><h1>Smart IoT Applications &amp; Wireless Robotics with ESP32</h1><p class="lead">From sensor interfacing to connected robot control.</p><p>Alex Savariyar · Robotics &amp; AI Educator<br>Science and Computer Department<br>Al Zahra College for Women</p><a class="button" href="#setup">Get started →</a><a class="button secondary" href="resources/IOT_WORKSHOP.pptx" download>Download workshop PPT</a></div><img src="assets/iot.png" alt="IoT automation system block diagram"></div>
+<section id="setup"><div class="eyebrow">01 / Prepare your laptop</div><h2>Everything you need to begin</h2><div class="grid"><div class="tile"><b>Arduino IDE</b><p>Download the installer for your Windows, macOS or Linux laptop.</p><a href="https://www.arduino.cc/en/software/" target="_blank" rel="noopener">Download Arduino IDE ↗</a></div><div class="tile"><b>ESP32 board support</b><p>Install <strong>esp32 by Espressif Systems</strong> using Boards Manager.</p><a href="https://docs.espressif.com/projects/arduino-esp32/en/latest/installing.html" target="_blank" rel="noopener">Official installation guide ↗</a></div><div class="tile"><b>Workshop source code</b><p>Individual Arduino sketches with connection details and small practice tasks.</p><a href="Workshop_Programs.zip" download>Download all programs (.zip) ↓</a></div></div><h3>ESP32 Preferences URL</h3><p>Paste this into <strong>Additional Boards Manager URLs</strong> in Arduino IDE Preferences.</p><div class="url" id="boardurl">https://espressif.github.io/arduino-esp32/package_esp32_index.json</div><button onclick="copyText(document.getElementById('boardurl').textContent)">Copy Preferences URL</button><div class="scroll"><table><tr><th>Step</th><th>What to do</th></tr><tr><td>1. Preferences</td><td>Windows: File → Preferences. Mac: Arduino IDE → Settings / Preferences.</td></tr><tr><td>2. Add URL</td><td>Paste the URL above and save.</td></tr><tr><td>3. Board package</td><td>Tools → Board → Boards Manager → search esp32 → install esp32 by Espressif Systems.</td></tr><tr><td>4. Board and port</td><td>Select DOIT ESP32 DEVKIT V1 if it matches your board, then select its USB port.</td></tr><tr><td>5. Libraries</td><td>For IoT: install Blynk. For DHT11: install DHT sensor library by Adafruit and Adafruit Unified Sensor from Library Manager.</td></tr></table></div></section>
+<section id="slides"><div class="eyebrow">02 / Follow the presentation</div><h2>Your workshop resources</h2><p>Text, tables and illustrations from the supplied 22-slide presentation, in slide order. Open a topic, then select an illustration to view it at full size. The original PPT preserves the complete slide layout.</p><details class="slide" id="slide-3"><summary><span class="num">03</span>Objectives</summary><div class="inside"><p>Understand the fundamental concepts of IoT and automation.<br>Explore the ESP32 microcontroller and its digital and analog interfaces.<br>Identify the main components of a robot and control its basic movements.<br>Connect the ESP32 to the internet for data exchange and remote control.<br>Build and develop a simple IoT system using Blynk for sensor monitoring and robot control.</p><div class="pictures"></div></div></details><details class="slide" id="slide-4"><summary><span class="num">04</span>Internet Of Things</summary><div class="inside"><p>The Internet of Things (IoT) is a network of physical devices connected to the internet that collect and exchange data, enabling remote monitoring, control and automation.</p><div class="pictures"><a href="assets/slide-4-2.jpg" target="_blank"><img loading="lazy" src="assets/slide-4-2.jpg" alt="Internet of Things — illustration from slide 4"></a></div></div></details><details class="slide" id="slide-5"><summary><span class="num">05</span>Iot &amp; Automated Systems</summary><div class="inside"><div class="pictures"><a href="assets/slide-5-1.png" target="_blank"><img loading="lazy" src="assets/slide-5-1.png" alt="IOT &amp; AUTOMATED SYSTEMS — illustration from slide 5"></a></div></div></details><details class="slide" id="slide-6"><summary><span class="num">06</span>Getting Started With Esp32</summary><div class="inside"><div class="scroll"><table><tr><th>Pin Group</th><th>Purpose</th></tr><tr><td>Digital Pins</td><td>Read ON/OFF signals and control outputs, including PWM.</td></tr><tr><td>Analog Pins</td><td>Read varying input voltages as numerical values.</td></tr><tr><td>Power Pins</td><td>Supply power and provide a ground connection.</td></tr></table></div><div class="pictures"><a href="assets/slide-6-2.png" target="_blank"><img loading="lazy" src="assets/slide-6-2.png" alt="Getting Started with ESP32 — illustration from slide 6"></a></div></div></details><details class="slide" id="slide-7"><summary><span class="num">07</span>Arduino Ide Setup</summary><div class="inside"><div class="scroll"><table><tr><th>Step</th><th>Instruction</th></tr><tr><td>1. Open Preferences</td><td>Windows: File → Preferences. Mac: Arduino IDE → Settings/Preferences.</td></tr><tr><td>2. Add the URL</td><td>Paste the URL below into Additional Boards Manager URLs, then click OK.</td></tr><tr><td>3. Open Boards Manager</td><td>Go to Tools → Board → Boards Manager.</td></tr><tr><td>4. Install ESP32</td><td>Search esp32. Select esp32 by Espressif Systems and click Install.</td></tr><tr><td>5. Select Your Board</td><td>Go to Tools → Board → esp32 → DOIT ESP32 DEVKIT V1.</td></tr></table></div><div class="pictures"></div></div></details><details class="slide" id="slide-8"><summary><span class="num">08</span>Led Blink</summary><div class="inside"><div class="pictures"><a href="assets/slide-8-1.png" target="_blank"><img loading="lazy" src="assets/slide-8-1.png" alt="LED BLINK — illustration from slide 8"></a><a href="assets/slide-8-2.jpg" target="_blank"><img loading="lazy" src="assets/slide-8-2.jpg" alt="LED BLINK — illustration from slide 8"></a></div></div></details><details class="slide" id="slide-9"><summary><span class="num">09</span>Pulse Width Modulation (Pwm)</summary><div class="inside"><div class="pictures"><a href="assets/slide-9-4.jpg" target="_blank"><img loading="lazy" src="assets/slide-9-4.jpg" alt="PULSE WIDTH MODULATION (PWM) — illustration from slide 9"></a><a href="assets/slide-9-5.jpg" target="_blank"><img loading="lazy" src="assets/slide-9-5.jpg" alt="PULSE WIDTH MODULATION (PWM) — illustration from slide 9"></a></div><p class="note">ESP32 note: the source illustration uses a 5 V waveform. ESP32 GPIO logic is 3.3 V.</p></div></details><details class="slide" id="slide-10"><summary><span class="num">10</span>Digital &amp; Analog Interface</summary><div class="inside"><div class="scroll"><table><tr><th>Digital Interface</th><th>Analog Interface</th></tr><tr><td>Uses two states: HIGH (1) and LOW (0).</td><td>Uses a voltage that varies over a range.</td></tr><tr><td>Indicates whether a condition is detected.</td><td>Indicates how much a measured condition changes.</td></tr><tr><td>Example: PIR sensor module — detects motion and sends a HIGH/LOW signal.</td><td>Example: LDR circuit — produces a changing voltage as light intensity changes.</td></tr><tr><td>Activity: Turn an LED on when motion is detected.</td><td>Activity: Read light levels and turn an LED on when it becomes dark.</td></tr></table></div><div class="pictures"><a href="assets/slide-10-1.png" target="_blank"><img loading="lazy" src="assets/slide-10-1.png" alt="DIGITAL &amp; ANALOG INTERFACE — illustration from slide 10"></a></div></div></details><details class="slide" id="slide-11"><summary><span class="num">11</span>Ir Sensor</summary><div class="inside"><div class="pictures"><a href="assets/slide-11-1.png" target="_blank"><img loading="lazy" src="assets/slide-11-1.png" alt="IR SENSOR — illustration from slide 11"></a><a href="assets/slide-11-2.jpg" target="_blank"><img loading="lazy" src="assets/slide-11-2.jpg" alt="IR SENSOR — illustration from slide 11"></a></div></div></details><details class="slide" id="slide-12"><summary><span class="num">12</span>Ldr Module</summary><div class="inside"><p>light dependent resistor</p><div class="pictures"><a href="assets/slide-12-4.gif" target="_blank"><img loading="lazy" src="assets/slide-12-4.gif" alt="LDR MODULE — illustration from slide 12"></a><a href="assets/slide-12-6.jpg" target="_blank"><img loading="lazy" src="assets/slide-12-6.jpg" alt="LDR MODULE — illustration from slide 12"></a></div></div></details><details class="slide" id="slide-13"><summary><span class="num">13</span>Ultrosonic Sensor</summary><div class="inside"><div class="pictures"><a href="assets/slide-13-1.png" target="_blank"><img loading="lazy" src="assets/slide-13-1.png" alt="ULTROSONIC SENSOR — illustration from slide 13"></a></div></div></details><details class="slide" id="slide-14"><summary><span class="num">14</span>Dht11 Humdity Sensor</summary><div class="inside"><div class="pictures"><a href="assets/slide-14-1.jpg" target="_blank"><img loading="lazy" src="assets/slide-14-1.jpg" alt="DHT11 HUMDITY SENSOR — illustration from slide 14"></a><a href="assets/slide-14-2.jpg" target="_blank"><img loading="lazy" src="assets/slide-14-2.jpg" alt="DHT11 HUMDITY SENSOR — illustration from slide 14"></a></div></div></details><details class="slide" id="slide-15"><summary><span class="num">15</span>Robot System</summary><div class="inside"><div class="pictures"><a href="assets/slide-15-1.png" target="_blank"><img loading="lazy" src="assets/slide-15-1.png" alt="ROBOT SYSTEM — illustration from slide 15"></a></div></div></details><details class="slide" id="slide-16"><summary><span class="num">16</span>Dc Motor</summary><div class="inside"><div class="pictures"><a href="assets/slide-16-1.jpg" target="_blank"><img loading="lazy" src="assets/slide-16-1.jpg" alt="DC MOTOR — illustration from slide 16"></a><a href="assets/slide-16-2.png" target="_blank"><img loading="lazy" src="assets/slide-16-2.png" alt="DC MOTOR — illustration from slide 16"></a></div></div></details><details class="slide" id="slide-17"><summary><span class="num">17</span>Dc Motor Vs Polarity</summary><div class="inside"><div class="pictures"><a href="assets/slide-17-1.gif" target="_blank"><img loading="lazy" src="assets/slide-17-1.gif" alt="DC MoTOR VS POLARITY — illustration from slide 17"></a></div></div></details><details class="slide" id="slide-18"><summary><span class="num">18</span>L298 Motor Driver</summary><div class="inside"><div class="pictures"><a href="assets/slide-18-1.jpg" target="_blank"><img loading="lazy" src="assets/slide-18-1.jpg" alt="L298 MOTOR DRIVER — illustration from slide 18"></a><a href="assets/slide-18-2.jpg" target="_blank"><img loading="lazy" src="assets/slide-18-2.jpg" alt="L298 MOTOR DRIVER — illustration from slide 18"></a></div></div></details><details class="slide" id="slide-19"><summary><span class="num">19</span>Basic Movements</summary><div class="inside"><div class="scroll"><table><tr><th>Movement</th><th>OUT1</th><th>OUT2</th><th>OUT3</th><th>OUT4</th><th>Left Motor</th><th>Right Motor</th></tr><tr><td>Forward</td><td>HIGH</td><td>LOW</td><td>HIGH</td><td>LOW</td><td>Forward</td><td>Forward</td></tr><tr><td>Reverse</td><td>LOW</td><td>HIGH</td><td>LOW</td><td>HIGH</td><td>Reverse</td><td>Reverse</td></tr><tr><td>Left turn</td><td>LOW</td><td>HIGH</td><td>HIGH</td><td>LOW</td><td>Reverse</td><td>Forward</td></tr><tr><td>Right turn</td><td>HIGH</td><td>LOW</td><td>LOW</td><td>HIGH</td><td>Forward</td><td>Reverse</td></tr><tr><td>Stop</td><td>LOW</td><td>LOW</td><td>LOW</td><td>LOW</td><td>Stop</td><td>Stop</td></tr></table></div><div class="pictures"></div></div></details><details class="slide" id="slide-20"><summary><span class="num">20</span>Esp32 Robot Assembly</summary><div class="inside"><div class="pictures"><a href="assets/slide-20-1.png" target="_blank"><img loading="lazy" src="assets/slide-20-1.png" alt="ESP32 ROBOT ASSEMBLY — illustration from slide 20"></a></div></div></details><details class="slide" id="slide-21"><summary><span class="num">21</span>Esp32 Internet Connection</summary><div class="inside"><div class="pictures"><a href="assets/slide-21-1.jpg" target="_blank"><img loading="lazy" src="assets/slide-21-1.jpg" alt="ESP32 INTERNET CONNECTION — illustration from slide 21"></a></div></div></details><details class="slide" id="slide-22"><summary><span class="num">22</span>Introduction To Blynk Iot</summary><div class="inside"><div class="pictures"><a href="assets/slide-22-1.png" target="_blank"><img loading="lazy" src="assets/slide-22-1.png" alt="Introduction to Blynk IoT — illustration from slide 22"></a></div></div></details></section>
+<section id="code"><div class="eyebrow">03 / Connect · upload · explore</div><h2>Arduino source code</h2><p>Supplementary teaching examples matched to the workshop topics. These programs were prepared for this resource page; they are not extracted from the PPT.</p><p class="note">Examples target the original ESP32 and Arduino-ESP32 3.x. Check each program’s connections: they may differ from the PPT illustrations. Hardware testing is still required before classroom use. Keep Wi-Fi passwords and Blynk tokens private.</p><a class="button" href="Workshop_Programs.zip" download>Download all .ino programs</a><details class="slide"><summary><span class="num">01</span>Blink an LED</summary><div class="inside"><p>Upload your first program and change a digital output.</p><h3>Connections</h3><p>GPIO23 → 330 Ω resistor → LED anode (+). LED cathode (−) → GND.</p><p class="note"></p><a class="button small" download href="programs/01_LED_Blink/01_LED_Blink.ino">Download .ino</a> <button class="small" onclick="copyCode(this)">Copy code</button><pre><code>// ESP32 workshop — Alex Savariyar
+// Teaching example: verify wiring before upload.
+const int LED = 23;
+void setup() { pinMode(LED, OUTPUT); }
+void loop() {
+  digitalWrite(LED, HIGH);
+  delay(1000);
+  digitalWrite(LED, LOW);
+  delay(1000);
+}
+</code></pre><p><b>Try it:</b> Change both delays to 250 ms. What changes?</p></div></details><details class="slide"><summary><span class="num">02</span>Control LED brightness</summary><div class="inside"><p>Explore PWM by changing LED brightness.</p><h3>Connections</h3><p>Use the same LED circuit on GPIO23.</p><p class="note">Uses analogWrite with Arduino-ESP32 3.x. PWM is a digital pulse signal, not a true analog voltage.</p><a class="button small" download href="programs/02_LED_PWM/02_LED_PWM.ino">Download .ino</a> <button class="small" onclick="copyCode(this)">Copy code</button><pre><code>// ESP32 workshop — Alex Savariyar
+// Teaching example: verify wiring before upload.
+const int LED = 23;
+void setup() { pinMode(LED, OUTPUT); }
+void loop() {
+  analogWrite(LED, 40);   // Dim
+  delay(1000);
+  analogWrite(LED, 130);  // Medium
+  delay(1000);
+  analogWrite(LED, 255);  // Bright
+  delay(1000);
+  analogWrite(LED, 0);    // Off
+  delay(1000);
+}
+</code></pre><p><b>Try it:</b> Choose three new brightness levels between 0 and 255.</p></div></details><details class="slide"><summary><span class="num">03</span>Detect an obstacle with IR</summary><div class="inside"><p>Read a digital sensor and turn on an LED.</p><h3>Connections</h3><p>IR module OUT → GPIO27; GND → GND; LED → GPIO23 via 330 Ω. Use a module verified to work at 3.3 V with a 3.3 V-safe output.</p><p class="note">Module polarity and supply requirements vary. Never feed a 5 V signal into an ESP32 GPIO.</p><a class="button small" download href="programs/03_IR_Sensor/03_IR_Sensor.ino">Download .ino</a> <button class="small" onclick="copyCode(this)">Copy code</button><pre><code>// ESP32 workshop — Alex Savariyar
+// Teaching example: verify wiring before upload.
+const int IR_PIN = 27, LED = 23;
+const int DETECTED = LOW; // Change to HIGH if your module is active HIGH.
+void setup() {
+  Serial.begin(115200);
+  pinMode(IR_PIN, INPUT);
+  pinMode(LED, OUTPUT);
+}
+void loop() {
+  bool obstacle = digitalRead(IR_PIN) == DETECTED;
+  digitalWrite(LED, obstacle ? HIGH : LOW);
+  Serial.println(obstacle ? &quot;Obstacle detected&quot; : &quot;Path clear&quot;);
+  delay(100);
+}
+</code></pre><p><b>Try it:</b> Adjust the module sensitivity and record its detection distance.</p></div></details><details class="slide"><summary><span class="num">04</span>Read light intensity</summary><div class="inside"><p>Read an analog voltage and use a threshold to automate lighting.</p><h3>Connections</h3><p>3.3V → LDR → junction → 10 kΩ resistor → GND. Connect the junction to GPIO34. LED → GPIO23 via 330 Ω.</p><p class="note">This divider produces a lower reading in darkness. Readings are relative, not lux. GPIO34 is input-only and belongs to ADC1, suitable while Wi-Fi is active.</p><a class="button small" download href="programs/04_LDR/04_LDR.ino">Download .ino</a> <button class="small" onclick="copyCode(this)">Copy code</button><pre><code>// ESP32 workshop — Alex Savariyar
+// Teaching example: verify wiring before upload.
+const int LDR = 34, LED = 23;
+const int DARK_THRESHOLD = 1500; // Calibrate using your readings.
+void setup() {
+  Serial.begin(115200);
+  analogReadResolution(12);
+  pinMode(LED, OUTPUT);
+}
+void loop() {
+  int reading = analogRead(LDR);
+  Serial.println(reading);
+  digitalWrite(LED, reading &lt; DARK_THRESHOLD ? HIGH : LOW);
+  delay(200);
+}
+</code></pre><p><b>Try it:</b> Cover and uncover the LDR. Choose a threshold between your dark and bright readings.</p></div></details><details class="slide"><summary><span class="num">05</span>Measure distance</summary><div class="inside"><p>Measure the time taken for an ultrasonic echo.</p><h3>Connections</h3><p>HC-SR04: VCC → suitable 5V; GND → common GND; TRIG → GPIO32. ECHO → 1 kΩ → GPIO33 junction → 2 kΩ → GND.</p><p class="note">The voltage divider reduces the standard HC-SR04 5 V echo signal. Do not connect ECHO directly to the ESP32.</p><a class="button small" download href="programs/05_Ultrasonic/05_Ultrasonic.ino">Download .ino</a> <button class="small" onclick="copyCode(this)">Copy code</button><pre><code>// ESP32 workshop — Alex Savariyar
+// Teaching example: verify wiring before upload.
+const int TRIG = 32, ECHO = 33;
+void setup() {
+  Serial.begin(115200);
+  pinMode(TRIG, OUTPUT);
+  pinMode(ECHO, INPUT);
+}
+void loop() {
+  digitalWrite(TRIG, LOW); delayMicroseconds(2);
+  digitalWrite(TRIG, HIGH); delayMicroseconds(10);
+  digitalWrite(TRIG, LOW);
+  unsigned long duration = pulseIn(ECHO, HIGH, 30000);
+  if (duration == 0) Serial.println(&quot;No echo&quot;);
+  else {
+    float distance = duration * 0.0343f / 2.0f;
+    Serial.print(&quot;Distance: &quot;); Serial.print(distance);
+    Serial.println(&quot; cm&quot;);
+  }
+  delay(100);
+}
+</code></pre><p><b>Try it:</b> Compare the reading with a ruler at 10, 20 and 30 cm.</p></div></details><details class="slide"><summary><span class="num">06</span>Measure temperature and humidity</summary><div class="inside"><p>Read two measurements from a digital sensor.</p><h3>Connections</h3><p>DHT11 module DATA → GPIO27; GND → GND; use a module rated for 3.3 V with its data pull-up connected to 3.3 V.</p><p class="note">Install DHT sensor library by Adafruit and Adafruit Unified Sensor. A bare DHT11 requires a suitable data pull-up resistor.</p><a class="button small" download href="programs/06_DHT11/06_DHT11.ino">Download .ino</a> <button class="small" onclick="copyCode(this)">Copy code</button><pre><code>// ESP32 workshop — Alex Savariyar
+// Teaching example: verify wiring before upload.
+#include &lt;DHT.h&gt;
+DHT dht(27, DHT11);
+void setup() { Serial.begin(115200); dht.begin(); }
+void loop() {
+  float humidity = dht.readHumidity();
+  float temperature = dht.readTemperature();
+  if (isnan(humidity) || isnan(temperature)) {
+    Serial.println(&quot;Read failed: check sensor wiring.&quot;);
+  } else {
+    Serial.print(&quot;Temperature: &quot;); Serial.print(temperature);
+    Serial.print(&quot; C | Humidity: &quot;); Serial.print(humidity);
+    Serial.println(&quot; %&quot;);
+  }
+  delay(2000);
+}
+</code></pre><p><b>Try it:</b> Observe both readings and explain why humidity is expressed as a percentage.</p></div></details><details class="slide"><summary><span class="num">07</span>Detect motion with PIR</summary><div class="inside"><p>Read a motion-detection signal.</p><h3>Connections</h3><p>HC-SR501 module: VCC → suitable 5V; OUT → GPIO27; GND → GND. Verify OUT is 3.3 V logic. LED → GPIO23 via 330 Ω.</p><p class="note">PIR detects changes in infrared radiation; it does not continuously detect a stationary person. Optional extension activity.</p><a class="button small" download href="programs/07_PIR/07_PIR.ino">Download .ino</a> <button class="small" onclick="copyCode(this)">Copy code</button><pre><code>// ESP32 workshop — Alex Savariyar
+// Teaching example: verify wiring before upload.
+const int PIR = 27, LED = 23;
+void setup() {
+  Serial.begin(115200);
+  pinMode(PIR, INPUT); pinMode(LED, OUTPUT);
+  Serial.println(&quot;Allow the PIR about 60 seconds to stabilise.&quot;);
+}
+void loop() {
+  bool motion = digitalRead(PIR) == HIGH;
+  digitalWrite(LED, motion ? HIGH : LOW);
+  Serial.println(motion ? &quot;Motion detected&quot; : &quot;No motion&quot;);
+  delay(200);
+}
+</code></pre><p><b>Try it:</b> Move across the detection area and observe how long the output remains HIGH.</p></div></details><details class="slide"><summary><span class="num">08</span>Move a two-wheel robot</summary><div class="inside"><p>Send short movement commands from Serial Monitor.</p><h3>Connections</h3><p>L298N IN1/IN2/IN3/IN4 → GPIO16/17/18/19. ENA/ENB → GPIO25/26; remove ENA/ENB jumpers. OUT1/OUT2 → left motor; OUT3/OUT4 → right motor. Use a suitable motor battery and common GND.</p><p class="note">Each command runs for 300 ms then stops. Power the ESP32 separately by USB; follow your L298N module’s logic-supply/regulator instructions. Motor wiring determines direction. Left/right are on-the-spot turns.</p><a class="button small" download href="programs/08_Robot_Movements/08_Robot_Movements.ino">Download .ino</a> <button class="small" onclick="copyCode(this)">Copy code</button><pre><code>// ESP32 workshop — Alex Savariyar
+// Teaching example: verify wiring before upload.
+const int IN1=16, IN2=17, IN3=18, IN4=19;
+const int ENA=25, ENB=26;
+unsigned long moveStarted=0;
+bool moving=false;
+void stopRobot() {
+  digitalWrite(ENA, LOW); digitalWrite(ENB, LOW);
+  digitalWrite(IN1, LOW); digitalWrite(IN2, LOW);
+  digitalWrite(IN3, LOW); digitalWrite(IN4, LOW);
+  moving=false;
+}
+void motorSetup() {
+  pinMode(IN1,OUTPUT); pinMode(IN2,OUTPUT);
+  pinMode(IN3,OUTPUT); pinMode(IN4,OUTPUT);
+  pinMode(ENA,OUTPUT); pinMode(ENB,OUTPUT);
+  stopRobot();
+}
+void moveRobot(int command) {
+  stopRobot();
+  if(command&lt;1 || command&gt;4) return;
+  bool leftForward = command!=2 &amp;&amp; command!=3;
+  bool rightForward = command!=2 &amp;&amp; command!=4;
+  digitalWrite(IN1,leftForward); digitalWrite(IN2,!leftForward);
+  digitalWrite(IN3,rightForward); digitalWrite(IN4,!rightForward);
+  digitalWrite(ENA,HIGH); digitalWrite(ENB,HIGH);
+  moveStarted=millis(); moving=true;
+}
+void checkStop() {
+  if(moving &amp;&amp; millis()-moveStarted&gt;=300) stopRobot();
+}
+
+void setup() {
+  Serial.begin(115200); motorSetup();
+  Serial.println(&quot;1 Forward | 2 Reverse | 3 Left | 4 Right | 0 Stop&quot;);
+}
+void loop() {
+  checkStop();
+  if(Serial.available()) {
+    char c=Serial.read();
+    if(c&gt;=&#x27;0&#x27; &amp;&amp; c&lt;=&#x27;4&#x27;) moveRobot(c-&#x27;0&#x27;);
+  }
+}
+</code></pre><p><b>Try it:</b> Test each command with wheels raised. Swap one motor’s leads if its forward direction is reversed.</p></div></details><details class="slide"><summary><span class="num">09</span>Connect to Wi-Fi</summary><div class="inside"><p>Connect the ESP32 to a 2.4 GHz network and print its IP address.</p><h3>Connections</h3><p>Connect the ESP32 to your computer using a USB data cable.</p><p class="note">An IP address confirms local Wi-Fi connectivity, not internet access. Blynk also requires internet. Captive-portal college networks may need a dedicated workshop network.</p><a class="button small" download href="programs/09_WiFi/09_WiFi.ino">Download .ino</a> <button class="small" onclick="copyCode(this)">Copy code</button><pre><code>// ESP32 workshop — Alex Savariyar
+// Teaching example: verify wiring before upload.
+#include &lt;WiFi.h&gt;
+const char* ssid=&quot;YOUR_WIFI_NAME&quot;;
+const char* password=&quot;YOUR_WIFI_PASSWORD&quot;;
+void setup() {
+  Serial.begin(115200);
+  WiFi.mode(WIFI_STA); WiFi.begin(ssid,password);
+  unsigned long started=millis();
+  while(WiFi.status()!=WL_CONNECTED &amp;&amp; millis()-started&lt;20000) {
+    delay(500); Serial.print(&quot;.&quot;);
+  }
+  if(WiFi.status()==WL_CONNECTED) {
+    Serial.println(&quot;\nConnected!&quot;); Serial.println(WiFi.localIP());
+  } else Serial.println(&quot;\nCheck credentials and 2.4 GHz Wi-Fi, then reset.&quot;);
+}
+void loop() {}
+</code></pre><p><b>Try it:</b> Find the IP address in Serial Monitor at 115200 baud.</p></div></details><details class="slide"><summary><span class="num">10</span>Build your first Blynk dashboard</summary><div class="inside"><p>Control an LED and display a relative light reading.</p><h3>Connections</h3><p>LED circuit → GPIO23. LDR divider → GPIO34, as in activity 04.</p><p class="note">Install the Blynk library. V0: Integer 0–1 switch. V1: Integer 0–100 gauge. This percentage is a relative ADC reading, not calibrated brightness or lux. Do not publish your credentials.</p><a class="button small" download href="programs/10_Blynk_LED_LDR/10_Blynk_LED_LDR.ino">Download .ino</a> <button class="small" onclick="copyCode(this)">Copy code</button><pre><code>// ESP32 workshop — Alex Savariyar
+// Teaching example: verify wiring before upload.
+#define BLYNK_TEMPLATE_ID &quot;YOUR_TEMPLATE_ID&quot;
+#define BLYNK_TEMPLATE_NAME &quot;ESP32 Workshop&quot;
+#define BLYNK_AUTH_TOKEN &quot;YOUR_BLYNK_AUTH_TOKEN&quot;
+#define BLYNK_PRINT Serial
+#include &lt;WiFi.h&gt;
+#include &lt;BlynkSimpleEsp32.h&gt;
+const char* ssid=&quot;YOUR_WIFI_NAME&quot;;
+const char* password=&quot;YOUR_WIFI_PASSWORD&quot;;
+
+BlynkTimer timer;
+const int LED=23, LDR=34;
+BLYNK_WRITE(V0) { digitalWrite(LED,param.asInt() ? HIGH : LOW); }
+void sendLight() {
+  int raw=analogRead(LDR);
+  int level=map(raw,0,4095,0,100);
+  if(Blynk.connected()) Blynk.virtualWrite(V1,level);
+}
+void setup() {
+  Serial.begin(115200); pinMode(LED,OUTPUT);
+  digitalWrite(LED,LOW); analogReadResolution(12);
+  Blynk.begin(BLYNK_AUTH_TOKEN,ssid,password);
+  timer.setInterval(2000L,sendLight);
+}
+void loop() { Blynk.run(); timer.run(); }
+</code></pre><p><b>Try it:</b> Operate the V0 switch and cover the LDR while observing the V1 gauge.</p></div></details><details class="slide"><summary><span class="num">11</span>Control the robot with Blynk</summary><div class="inside"><p>Send discrete robot commands from an internet dashboard.</p><h3>Connections</h3><p>L298N IN1/IN2/IN3/IN4 → GPIO16/17/18/19. ENA/ENB → GPIO25/26; remove ENA/ENB jumpers. OUT1/OUT2 → left motor; OUT3/OUT4 → right motor. Use a suitable motor battery and common GND.</p><p class="note">V2: Integer 0–4, using a number-input widget. Each command requests a 300 ms movement; network processing can add delay. Disconnection detection stops the motors. This is a supervised teaching demo, not a safety-rated controller; test with wheels raised first.</p><a class="button small" download href="programs/11_Blynk_Robot/11_Blynk_Robot.ino">Download .ino</a> <button class="small" onclick="copyCode(this)">Copy code</button><pre><code>// ESP32 workshop — Alex Savariyar
+// Teaching example: verify wiring before upload.
+#define BLYNK_TEMPLATE_ID &quot;YOUR_TEMPLATE_ID&quot;
+#define BLYNK_TEMPLATE_NAME &quot;ESP32 Workshop&quot;
+#define BLYNK_AUTH_TOKEN &quot;YOUR_BLYNK_AUTH_TOKEN&quot;
+#define BLYNK_PRINT Serial
+#include &lt;WiFi.h&gt;
+#include &lt;BlynkSimpleEsp32.h&gt;
+const char* ssid=&quot;YOUR_WIFI_NAME&quot;;
+const char* password=&quot;YOUR_WIFI_PASSWORD&quot;;
+
+const int IN1=16, IN2=17, IN3=18, IN4=19;
+const int ENA=25, ENB=26;
+unsigned long moveStarted=0;
+bool moving=false;
+void stopRobot() {
+  digitalWrite(ENA, LOW); digitalWrite(ENB, LOW);
+  digitalWrite(IN1, LOW); digitalWrite(IN2, LOW);
+  digitalWrite(IN3, LOW); digitalWrite(IN4, LOW);
+  moving=false;
+}
+void motorSetup() {
+  pinMode(IN1,OUTPUT); pinMode(IN2,OUTPUT);
+  pinMode(IN3,OUTPUT); pinMode(IN4,OUTPUT);
+  pinMode(ENA,OUTPUT); pinMode(ENB,OUTPUT);
+  stopRobot();
+}
+void moveRobot(int command) {
+  stopRobot();
+  if(command&lt;1 || command&gt;4) return;
+  bool leftForward = command!=2 &amp;&amp; command!=3;
+  bool rightForward = command!=2 &amp;&amp; command!=4;
+  digitalWrite(IN1,leftForward); digitalWrite(IN2,!leftForward);
+  digitalWrite(IN3,rightForward); digitalWrite(IN4,!rightForward);
+  digitalWrite(ENA,HIGH); digitalWrite(ENB,HIGH);
+  moveStarted=millis(); moving=true;
+}
+void checkStop() {
+  if(moving &amp;&amp; millis()-moveStarted&gt;=300) stopRobot();
+}
+
+BLYNK_WRITE(V2) { moveRobot(param.asInt()); }
+BLYNK_CONNECTED() { stopRobot(); Blynk.virtualWrite(V2,0); }
+void setup() {
+  Serial.begin(115200); motorSetup();
+  WiFi.mode(WIFI_STA); WiFi.begin(ssid,password);
+  Blynk.config(BLYNK_AUTH_TOKEN);
+}
+void loop() {
+  checkStop();
+  if(WiFi.status()!=WL_CONNECTED || !Blynk.connected()) {
+    stopRobot();
+    static unsigned long retry=0;
+    if(WiFi.status()==WL_CONNECTED &amp;&amp; millis()-retry&gt;=3000) {
+      retry=millis(); Blynk.connect(100);
+    }
+    return;
+  }
+  Blynk.run();
+  checkStop();
+}
+</code></pre><p><b>Try it:</b> Use V2 values 1–4 to test forward, reverse, left and right. Send 0 for stop.</p></div></details></section>
+<section id="blynk"><div class="eyebrow">04 / Connect your device</div><h2>Blynk workshop links</h2><div class="grid"><div class="tile"><b>Blynk Console</b><p>Open your account to prepare your ESP32 template and device.</p><a href="https://blynk.cloud/" target="_blank" rel="noopener">Open Blynk Console ↗</a></div><div class="tile"><b>Blynk documentation</b><p>Use the official guide alongside the live dashboard demonstration.</p><a href="https://docs.blynk.io/" target="_blank" rel="noopener">Open documentation ↗</a></div><div class="tile"><b>Blynk Arduino library</b><p>Install Blynk through Arduino IDE Library Manager.</p><a href="https://github.com/blynkkk/blynk-library" target="_blank" rel="noopener">Library and examples ↗</a></div></div><h3>Datastreams used in the added programs</h3><div class="scroll"><table><tr><th>Virtual pin</th><th>Type / range</th><th>Purpose</th></tr><tr><td>V0</td><td>Integer, 0–1</td><td>LED switch</td></tr><tr><td>V1</td><td>Integer, 0–100</td><td>Relative light level; not lux</td></tr><tr><td>V2</td><td>Integer, 0–4</td><td>Robot: 0 stop, 1 forward, 2 reverse, 3 left, 4 right</td></tr></table></div><p>The robot example uses short movement pulses. Follow the code’s wiring and test with the wheels raised.</p></section><div id="status" role="status" aria-live="polite"></div><footer>Workshop materials · Alex Savariyar · Al Zahra College for Women<br>Presentation illustrations retain their original source credits where shown.</footer></main><script>
+async function copyText(text){try{await navigator.clipboard.writeText(text);document.getElementById('status').textContent='Copied to clipboard.'}catch(e){window.prompt('Copy this text:',text)}}
+function copyCode(button){copyText(button.parentElement.querySelector('code').textContent);button.textContent='Copy code again'}
+</script></body></html>

@@ -1,0 +1,112 @@
+[
+  {
+    "slug": "01_LED_Blink",
+    "title": "Blink an LED",
+    "group": "Foundations",
+    "aim": "Upload your first program and change a digital output.",
+    "wiring": "GPIO23 \u2192 330 \u03a9 resistor \u2192 LED anode (+). LED cathode (\u2212) \u2192 GND.",
+    "code": "// ESP32 workshop \u2014 Alex Savariyar\n// Teaching example: verify wiring before upload.\nconst int LED = 23;\nvoid setup() { pinMode(LED, OUTPUT); }\nvoid loop() {\n  digitalWrite(LED, HIGH);\n  delay(1000);\n  digitalWrite(LED, LOW);\n  delay(1000);\n}\n",
+    "challenge": "Change both delays to 250 ms. What changes?",
+    "notes": ""
+  },
+  {
+    "slug": "02_LED_PWM",
+    "title": "Control LED brightness",
+    "group": "Foundations",
+    "aim": "Explore PWM by changing LED brightness.",
+    "wiring": "Use the same LED circuit on GPIO23.",
+    "code": "// ESP32 workshop \u2014 Alex Savariyar\n// Teaching example: verify wiring before upload.\nconst int LED = 23;\nvoid setup() { pinMode(LED, OUTPUT); }\nvoid loop() {\n  analogWrite(LED, 40);   // Dim\n  delay(1000);\n  analogWrite(LED, 130);  // Medium\n  delay(1000);\n  analogWrite(LED, 255);  // Bright\n  delay(1000);\n  analogWrite(LED, 0);    // Off\n  delay(1000);\n}\n",
+    "challenge": "Choose three new brightness levels between 0 and 255.",
+    "notes": "Uses analogWrite with Arduino-ESP32 3.x. PWM is a digital pulse signal, not a true analog voltage."
+  },
+  {
+    "slug": "03_IR_Sensor",
+    "title": "Detect an obstacle with IR",
+    "group": "Sensors",
+    "aim": "Read a digital sensor and turn on an LED.",
+    "wiring": "IR module OUT \u2192 GPIO27; GND \u2192 GND; LED \u2192 GPIO23 via 330 \u03a9. Use a module verified to work at 3.3 V with a 3.3 V-safe output.",
+    "code": "// ESP32 workshop \u2014 Alex Savariyar\n// Teaching example: verify wiring before upload.\nconst int IR_PIN = 27, LED = 23;\nconst int DETECTED = LOW; // Change to HIGH if your module is active HIGH.\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(IR_PIN, INPUT);\n  pinMode(LED, OUTPUT);\n}\nvoid loop() {\n  bool obstacle = digitalRead(IR_PIN) == DETECTED;\n  digitalWrite(LED, obstacle ? HIGH : LOW);\n  Serial.println(obstacle ? \"Obstacle detected\" : \"Path clear\");\n  delay(100);\n}\n",
+    "challenge": "Adjust the module sensitivity and record its detection distance.",
+    "notes": "Module polarity and supply requirements vary. Never feed a 5 V signal into an ESP32 GPIO."
+  },
+  {
+    "slug": "04_LDR",
+    "title": "Read light intensity",
+    "group": "Sensors",
+    "aim": "Read an analog voltage and use a threshold to automate lighting.",
+    "wiring": "3.3V \u2192 LDR \u2192 junction \u2192 10 k\u03a9 resistor \u2192 GND. Connect the junction to GPIO34. LED \u2192 GPIO23 via 330 \u03a9.",
+    "code": "// ESP32 workshop \u2014 Alex Savariyar\n// Teaching example: verify wiring before upload.\nconst int LDR = 34, LED = 23;\nconst int DARK_THRESHOLD = 1500; // Calibrate using your readings.\nvoid setup() {\n  Serial.begin(115200);\n  analogReadResolution(12);\n  pinMode(LED, OUTPUT);\n}\nvoid loop() {\n  int reading = analogRead(LDR);\n  Serial.println(reading);\n  digitalWrite(LED, reading < DARK_THRESHOLD ? HIGH : LOW);\n  delay(200);\n}\n",
+    "challenge": "Cover and uncover the LDR. Choose a threshold between your dark and bright readings.",
+    "notes": "This divider produces a lower reading in darkness. Readings are relative, not lux. GPIO34 is input-only and belongs to ADC1, suitable while Wi-Fi is active."
+  },
+  {
+    "slug": "05_Ultrasonic",
+    "title": "Measure distance",
+    "group": "Sensors",
+    "aim": "Measure the time taken for an ultrasonic echo.",
+    "wiring": "HC-SR04: VCC \u2192 suitable 5V; GND \u2192 common GND; TRIG \u2192 GPIO32. ECHO \u2192 1 k\u03a9 \u2192 GPIO33 junction \u2192 2 k\u03a9 \u2192 GND.",
+    "code": "// ESP32 workshop \u2014 Alex Savariyar\n// Teaching example: verify wiring before upload.\nconst int TRIG = 32, ECHO = 33;\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(TRIG, OUTPUT);\n  pinMode(ECHO, INPUT);\n}\nvoid loop() {\n  digitalWrite(TRIG, LOW); delayMicroseconds(2);\n  digitalWrite(TRIG, HIGH); delayMicroseconds(10);\n  digitalWrite(TRIG, LOW);\n  unsigned long duration = pulseIn(ECHO, HIGH, 30000);\n  if (duration == 0) Serial.println(\"No echo\");\n  else {\n    float distance = duration * 0.0343f / 2.0f;\n    Serial.print(\"Distance: \"); Serial.print(distance);\n    Serial.println(\" cm\");\n  }\n  delay(100);\n}\n",
+    "challenge": "Compare the reading with a ruler at 10, 20 and 30 cm.",
+    "notes": "The voltage divider reduces the standard HC-SR04 5 V echo signal. Do not connect ECHO directly to the ESP32."
+  },
+  {
+    "slug": "06_DHT11",
+    "title": "Measure temperature and humidity",
+    "group": "Sensors",
+    "aim": "Read two measurements from a digital sensor.",
+    "wiring": "DHT11 module DATA \u2192 GPIO27; GND \u2192 GND; use a module rated for 3.3 V with its data pull-up connected to 3.3 V.",
+    "code": "// ESP32 workshop \u2014 Alex Savariyar\n// Teaching example: verify wiring before upload.\n#include <DHT.h>\nDHT dht(27, DHT11);\nvoid setup() { Serial.begin(115200); dht.begin(); }\nvoid loop() {\n  float humidity = dht.readHumidity();\n  float temperature = dht.readTemperature();\n  if (isnan(humidity) || isnan(temperature)) {\n    Serial.println(\"Read failed: check sensor wiring.\");\n  } else {\n    Serial.print(\"Temperature: \"); Serial.print(temperature);\n    Serial.print(\" C | Humidity: \"); Serial.print(humidity);\n    Serial.println(\" %\");\n  }\n  delay(2000);\n}\n",
+    "challenge": "Observe both readings and explain why humidity is expressed as a percentage.",
+    "notes": "Install DHT sensor library by Adafruit and Adafruit Unified Sensor. A bare DHT11 requires a suitable data pull-up resistor."
+  },
+  {
+    "slug": "07_PIR",
+    "title": "Detect motion with PIR",
+    "group": "Sensors",
+    "aim": "Read a motion-detection signal.",
+    "wiring": "HC-SR501 module: VCC \u2192 suitable 5V; OUT \u2192 GPIO27; GND \u2192 GND. Verify OUT is 3.3 V logic. LED \u2192 GPIO23 via 330 \u03a9.",
+    "code": "// ESP32 workshop \u2014 Alex Savariyar\n// Teaching example: verify wiring before upload.\nconst int PIR = 27, LED = 23;\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(PIR, INPUT); pinMode(LED, OUTPUT);\n  Serial.println(\"Allow the PIR about 60 seconds to stabilise.\");\n}\nvoid loop() {\n  bool motion = digitalRead(PIR) == HIGH;\n  digitalWrite(LED, motion ? HIGH : LOW);\n  Serial.println(motion ? \"Motion detected\" : \"No motion\");\n  delay(200);\n}\n",
+    "challenge": "Move across the detection area and observe how long the output remains HIGH.",
+    "notes": "PIR detects changes in infrared radiation; it does not continuously detect a stationary person. Optional extension activity."
+  },
+  {
+    "slug": "08_Robot_Movements",
+    "title": "Move a two-wheel robot",
+    "group": "Robotics",
+    "aim": "Send short movement commands from Serial Monitor.",
+    "wiring": "L298N IN1/IN2/IN3/IN4 \u2192 GPIO16/17/18/19. ENA/ENB \u2192 GPIO25/26; remove ENA/ENB jumpers. OUT1/OUT2 \u2192 left motor; OUT3/OUT4 \u2192 right motor. Use a suitable motor battery and common GND.",
+    "code": "// ESP32 workshop \u2014 Alex Savariyar\n// Teaching example: verify wiring before upload.\nconst int IN1=16, IN2=17, IN3=18, IN4=19;\nconst int ENA=25, ENB=26;\nunsigned long moveStarted=0;\nbool moving=false;\nvoid stopRobot() {\n  digitalWrite(ENA, LOW); digitalWrite(ENB, LOW);\n  digitalWrite(IN1, LOW); digitalWrite(IN2, LOW);\n  digitalWrite(IN3, LOW); digitalWrite(IN4, LOW);\n  moving=false;\n}\nvoid motorSetup() {\n  pinMode(IN1,OUTPUT); pinMode(IN2,OUTPUT);\n  pinMode(IN3,OUTPUT); pinMode(IN4,OUTPUT);\n  pinMode(ENA,OUTPUT); pinMode(ENB,OUTPUT);\n  stopRobot();\n}\nvoid moveRobot(int command) {\n  stopRobot();\n  if(command<1 || command>4) return;\n  bool leftForward = command!=2 && command!=3;\n  bool rightForward = command!=2 && command!=4;\n  digitalWrite(IN1,leftForward); digitalWrite(IN2,!leftForward);\n  digitalWrite(IN3,rightForward); digitalWrite(IN4,!rightForward);\n  digitalWrite(ENA,HIGH); digitalWrite(ENB,HIGH);\n  moveStarted=millis(); moving=true;\n}\nvoid checkStop() {\n  if(moving && millis()-moveStarted>=300) stopRobot();\n}\n\nvoid setup() {\n  Serial.begin(115200); motorSetup();\n  Serial.println(\"1 Forward | 2 Reverse | 3 Left | 4 Right | 0 Stop\");\n}\nvoid loop() {\n  checkStop();\n  if(Serial.available()) {\n    char c=Serial.read();\n    if(c>='0' && c<='4') moveRobot(c-'0');\n  }\n}\n",
+    "challenge": "Test each command with wheels raised. Swap one motor\u2019s leads if its forward direction is reversed.",
+    "notes": "Each command runs for 300 ms then stops. Power the ESP32 separately by USB; follow your L298N module\u2019s logic-supply/regulator instructions. Motor wiring determines direction. Left/right are on-the-spot turns."
+  },
+  {
+    "slug": "09_WiFi",
+    "title": "Connect to Wi-Fi",
+    "group": "IoT",
+    "aim": "Connect the ESP32 to a 2.4 GHz network and print its IP address.",
+    "wiring": "Connect the ESP32 to your computer using a USB data cable.",
+    "code": "// ESP32 workshop \u2014 Alex Savariyar\n// Teaching example: verify wiring before upload.\n#include <WiFi.h>\nconst char* ssid=\"YOUR_WIFI_NAME\";\nconst char* password=\"YOUR_WIFI_PASSWORD\";\nvoid setup() {\n  Serial.begin(115200);\n  WiFi.mode(WIFI_STA); WiFi.begin(ssid,password);\n  unsigned long started=millis();\n  while(WiFi.status()!=WL_CONNECTED && millis()-started<20000) {\n    delay(500); Serial.print(\".\");\n  }\n  if(WiFi.status()==WL_CONNECTED) {\n    Serial.println(\"\\nConnected!\"); Serial.println(WiFi.localIP());\n  } else Serial.println(\"\\nCheck credentials and 2.4 GHz Wi-Fi, then reset.\");\n}\nvoid loop() {}\n",
+    "challenge": "Find the IP address in Serial Monitor at 115200 baud.",
+    "notes": "An IP address confirms local Wi-Fi connectivity, not internet access. Blynk also requires internet. Captive-portal college networks may need a dedicated workshop network."
+  },
+  {
+    "slug": "10_Blynk_LED_LDR",
+    "title": "Build your first Blynk dashboard",
+    "group": "IoT",
+    "aim": "Control an LED and display a relative light reading.",
+    "wiring": "LED circuit \u2192 GPIO23. LDR divider \u2192 GPIO34, as in activity 04.",
+    "code": "// ESP32 workshop \u2014 Alex Savariyar\n// Teaching example: verify wiring before upload.\n#define BLYNK_TEMPLATE_ID \"YOUR_TEMPLATE_ID\"\n#define BLYNK_TEMPLATE_NAME \"ESP32 Workshop\"\n#define BLYNK_AUTH_TOKEN \"YOUR_BLYNK_AUTH_TOKEN\"\n#define BLYNK_PRINT Serial\n#include <WiFi.h>\n#include <BlynkSimpleEsp32.h>\nconst char* ssid=\"YOUR_WIFI_NAME\";\nconst char* password=\"YOUR_WIFI_PASSWORD\";\n\nBlynkTimer timer;\nconst int LED=23, LDR=34;\nBLYNK_WRITE(V0) { digitalWrite(LED,param.asInt() ? HIGH : LOW); }\nvoid sendLight() {\n  int raw=analogRead(LDR);\n  int level=map(raw,0,4095,0,100);\n  if(Blynk.connected()) Blynk.virtualWrite(V1,level);\n}\nvoid setup() {\n  Serial.begin(115200); pinMode(LED,OUTPUT);\n  digitalWrite(LED,LOW); analogReadResolution(12);\n  Blynk.begin(BLYNK_AUTH_TOKEN,ssid,password);\n  timer.setInterval(2000L,sendLight);\n}\nvoid loop() { Blynk.run(); timer.run(); }\n",
+    "challenge": "Operate the V0 switch and cover the LDR while observing the V1 gauge.",
+    "notes": "Install the Blynk library. V0: Integer 0\u20131 switch. V1: Integer 0\u2013100 gauge. This percentage is a relative ADC reading, not calibrated brightness or lux. Do not publish your credentials."
+  },
+  {
+    "slug": "11_Blynk_Robot",
+    "title": "Control the robot with Blynk",
+    "group": "IoT",
+    "aim": "Send discrete robot commands from an internet dashboard.",
+    "wiring": "L298N IN1/IN2/IN3/IN4 \u2192 GPIO16/17/18/19. ENA/ENB \u2192 GPIO25/26; remove ENA/ENB jumpers. OUT1/OUT2 \u2192 left motor; OUT3/OUT4 \u2192 right motor. Use a suitable motor battery and common GND.",
+    "code": "// ESP32 workshop \u2014 Alex Savariyar\n// Teaching example: verify wiring before upload.\n#define BLYNK_TEMPLATE_ID \"YOUR_TEMPLATE_ID\"\n#define BLYNK_TEMPLATE_NAME \"ESP32 Workshop\"\n#define BLYNK_AUTH_TOKEN \"YOUR_BLYNK_AUTH_TOKEN\"\n#define BLYNK_PRINT Serial\n#include <WiFi.h>\n#include <BlynkSimpleEsp32.h>\nconst char* ssid=\"YOUR_WIFI_NAME\";\nconst char* password=\"YOUR_WIFI_PASSWORD\";\n\nconst int IN1=16, IN2=17, IN3=18, IN4=19;\nconst int ENA=25, ENB=26;\nunsigned long moveStarted=0;\nbool moving=false;\nvoid stopRobot() {\n  digitalWrite(ENA, LOW); digitalWrite(ENB, LOW);\n  digitalWrite(IN1, LOW); digitalWrite(IN2, LOW);\n  digitalWrite(IN3, LOW); digitalWrite(IN4, LOW);\n  moving=false;\n}\nvoid motorSetup() {\n  pinMode(IN1,OUTPUT); pinMode(IN2,OUTPUT);\n  pinMode(IN3,OUTPUT); pinMode(IN4,OUTPUT);\n  pinMode(ENA,OUTPUT); pinMode(ENB,OUTPUT);\n  stopRobot();\n}\nvoid moveRobot(int command) {\n  stopRobot();\n  if(command<1 || command>4) return;\n  bool leftForward = command!=2 && command!=3;\n  bool rightForward = command!=2 && command!=4;\n  digitalWrite(IN1,leftForward); digitalWrite(IN2,!leftForward);\n  digitalWrite(IN3,rightForward); digitalWrite(IN4,!rightForward);\n  digitalWrite(ENA,HIGH); digitalWrite(ENB,HIGH);\n  moveStarted=millis(); moving=true;\n}\nvoid checkStop() {\n  if(moving && millis()-moveStarted>=300) stopRobot();\n}\n\nBLYNK_WRITE(V2) { moveRobot(param.asInt()); }\nBLYNK_CONNECTED() { stopRobot(); Blynk.virtualWrite(V2,0); }\nvoid setup() {\n  Serial.begin(115200); motorSetup();\n  WiFi.mode(WIFI_STA); WiFi.begin(ssid,password);\n  Blynk.config(BLYNK_AUTH_TOKEN);\n}\nvoid loop() {\n  checkStop();\n  if(WiFi.status()!=WL_CONNECTED || !Blynk.connected()) {\n    stopRobot();\n    static unsigned long retry=0;\n    if(WiFi.status()==WL_CONNECTED && millis()-retry>=3000) {\n      retry=millis(); Blynk.connect(100);\n    }\n    return;\n  }\n  Blynk.run();\n  checkStop();\n}\n",
+    "challenge": "Use V2 values 1\u20134 to test forward, reverse, left and right. Send 0 for stop.",
+    "notes": "V2: Integer 0\u20134, using a number-input widget. Each command requests a 300 ms movement; network processing can add delay. Disconnection detection stops the motors. This is a supervised teaching demo, not a safety-rated controller; test with wheels raised first."
+  }
+]
